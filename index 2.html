@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1b2430;
+      --muted: #556273;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #d7e0ea;
+      --ok-bg: #e7f7ee;
+      --ok-border: #1e8e4e;
+      --ok-text: #14532d;
+      --err-bg: #fdecec;
+      --err-border: #c62828;
+      --err-text: #7f1d1d;
+      --warn-bg: #fff8e1;
+      --warn-border: #b7791f;
+      --warn-text: #6b4506;
+      --focus-ring: #2563eb;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(20, 38, 66, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --border: #334155;
+        --ok-bg: #0f2e1f;
+        --ok-border: #22c55e;
+        --ok-text: #bbf7d0;
+        --err-bg: #3b1414;
+        --err-border: #ef4444;
+        --err-text: #fecaca;
+        --warn-bg: #33270d;
+        --warn-border: #eab308;
+        --warn-text: #fef08a;
+        --focus-ring: #60a5fa;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 32px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header.app-header {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .app-subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .status-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 3vw, 28px);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .topic-tag {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .question-text {
+      margin: 0 0 18px;
+      font-size: clamp(1.1rem, 2.2vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 12px;
+      margin: 0 0 18px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.98rem;
+      line-height: 1.45;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg);
+    }
+
+    .option-btn:focus-visible,
+    .btn:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.95;
+    }
+
+    .option-key {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-btn.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .option-btn.is-correct .option-key {
+      background: var(--ok-border);
+      border-color: var(--ok-border);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.is-wrong .option-key {
+      background: var(--err-border);
+      border-color: var(--err-border);
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+
+    .feedback-box.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback-box.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .feedback-title {
+      margin: 0 0 4px;
+      font-weight: 700;
+    }
+
+    .feedback-text {
+      margin: 0;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-subtle {
+      font-size: 0.85rem;
+      padding: 7px 12px;
+      color: var(--muted);
+    }
+
+    .hint-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .result-score {
+      font-size: clamp(2.1rem, 5vw, 3rem);
+      font-weight: 800;
+      margin: 8px 0;
+      color: var(--primary);
+    }
+
+    .result-summary {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .review-list {
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .review-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.92rem;
+    }
+
+    .review-item.correct {
+      border-left: 5px solid var(--ok-border);
+    }
+
+    .review-item.wrong {
+      border-left: 5px solid var(--err-border);
+    }
+
+    .review-q {
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .review-meta {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .storage-panel {
+      margin-top: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    footer.app-footer {
+      text-align: center;
+      padding: 16px 12px 24px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="app-header">
+      <h1 class="app-title">Digital Skills Quiz – Thử thách kỹ năng số</h1>
+      <p class="app-subtitle">10 câu trắc nghiệm về CNTT, AI có trách nhiệm, kiểm chứng nguồn và an toàn dữ liệu.</p>
+    </header>
+
+    <div id="storage-warning" class="status-banner hidden" role="alert"></div>
+
+    <main id="quiz-card" class="card" aria-live="polite">
+      <div class="stats-bar">
+        <span id="progress-label">Câu 1 / 10</span>
+        <span id="score-badge" class="badge">Điểm: 0 / 10</span>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="Tiến độ trả lời" id="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <span id="topic-tag" class="topic-tag">Chủ đề</span>
+      <h2 id="question-text" class="question-text">Đang tải câu hỏi...</h2>
+
+      <div id="options-list" class="options-list" role="group" aria-labelledby="question-text"></div>
+
+      <div id="feedback-box" class="feedback-box hidden" role="status" aria-live="polite">
+        <p id="feedback-title" class="feedback-title"></p>
+        <p id="feedback-text" class="feedback-text"></p>
+      </div>
+
+      <div class="actions-row">
+        <p class="hint-text">Mẹo bàn phím: nhấn <strong>1–4</strong> để chọn đáp án, <strong>Enter</strong> để qua câu tiếp.</p>
+        <div class="btn-group">
+          <button type="button" id="restart-inline-btn" class="btn">Chơi lại</button>
+          <button type="button" id="next-btn" class="btn btn-primary" disabled>Câu tiếp theo</button>
+        </div>
+      </div>
+    </main>
+
+    <section id="result-card" class="card hidden" aria-live="polite">
+      <h2 style="margin-top:0;">Kết quả của bạn</h2>
+      <p id="result-score" class="result-score">0 / 10</p>
+      <p id="result-summary" class="result-summary"></p>
+      <div class="btn-group">
+        <button type="button" id="restart-btn" class="btn btn-primary">Chơi lại từ đầu</button>
+      </div>
+      <ul id="review-list" class="review-list"></ul>
+    </section>
+
+    <section class="storage-panel" aria-label="Cài đặt dữ liệu cục bộ">
+      <span id="storage-status">Lưu trữ cục bộ trên trình duyệt này (chỉ lưu điểm cao nhất, không đồng bộ giữa các máy).</span>
+      <button type="button" id="clear-storage-btn" class="btn btn-subtle">Xóa dữ liệu đã lưu</button>
+    </section>
+  </div>
+
+  <footer class="app-footer">
+    Ứng dụng minh họa phục vụ học tập
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "digital_skills_quiz_best_score_v1";
+
+      var QUESTIONS = [
+        {
+          topic: "An toàn dữ liệu",
+          question: "Trong các mật khẩu sau, đâu là lựa chọn an toàn nhất cho tài khoản quan trọng?",
+          options: [
+            "12345678",
+            "ngaythangnamsinh1999",
+            "Sử dụng cụm từ dài, khó đoán gồm chữ hoa, chữ thường, số và ký tự đặc biệt",
+            "Dùng chung một mật khẩu ngắn cho tất cả các tài khoản để dễ nhớ"
+          ],
+          correctIndex: 2,
+          explanation: "Mật khẩu dài và duy nhất (hoặc dùng trình quản lý mật khẩu kết hợp xác thực hai yếu tố) giúp giảm mạnh nguy cơ bị dò hoặc lộ dây chuyền."
+        },
+        {
+          topic: "CNTT cơ bản",
+          question: "Xác thực hai yếu tố (2FA) giúp bảo vệ tài khoản bằng cách nào?",
+          options: [
+            "Tự động đổi tên đăng nhập mỗi ngày",
+            "Yêu cầu thêm một bước xác minh thứ hai (như mã OTP hoặc khóa bảo mật) ngoài mật khẩu",
+            "Tắt hoàn toàn kết nối Internet khi đăng nhập",
+            "Cho phép đăng nhập không cần mật khẩu trên mọi máy tính lạ"
+          ],
+          correctIndex: 1,
+          explanation: "Ngay cả khi kẻ xấu biết mật khẩu, họ vẫn khó truy cập nếu không có yếu tố xác minh thứ hai."
+        },
+        {
+          topic: "AI có trách nhiệm",
+          question: "Trước khi đưa dữ liệu vào một công cụ AI công cộng trên Internet, bạn NÊN làm gì?",
+          options: [
+            "Dán toàn bộ hồ sơ nội bộ và thông tin cá nhân của người khác để AI tóm tắt nhanh",
+            "Loại bỏ hoặc ẩn danh các thông tin nhạy cảm, dữ liệu cá nhân và bí mật công việc",
+            "Gửi kèm mật khẩu tài khoản để AI tự kiểm tra",
+            "Không cần quan tâm vì AI không bao giờ lưu trữ dữ liệu"
+          ],
+          correctIndex: 1,
+          explanation: "Không nên nhập thông tin cá nhân, mật khẩu hoặc hồ sơ nội bộ vào công cụ công cộng chưa được phép."
+        },
+        {
+          topic: "AI có trách nhiệm",
+          question: "Khi AI tạo ra một đoạn thông tin kèm trích dẫn hoặc số liệu rất thuyết phục, hành động đúng nhất là gì?",
+          options: [
+            "Sao chép và sử dụng ngay vì AI luôn chính xác tuyệt đối",
+            "Chỉ cần kiểm tra lỗi chính tả là đủ",
+            "Kiểm chứng lại thông tin và nguồn trích dẫn từ các tài liệu đáng tin cậy",
+            "Gửi cho bạn bè để nhờ đoán xem có đúng không"
+          ],
+          correctIndex: 2,
+          explanation: "AI có thể tạo ra thông tin nghe hợp lý nhưng sai sự thật (ảo giác AI), nên cần kiểm chứng trước khi sử dụng."
+        },
+        {
+          topic: "Kiểm chứng nguồn",
+          question: "Dấu hiệu nào sau đây giúp bạn nhận diện một nguồn thông tin trực tuyến đáng tin cậy hơn?",
+          options: [
+            "Tiêu đề viết hoa toàn bộ, giật gân và thúc giục chia sẻ gấp",
+            "Có tên tác giả rõ ràng, ngày đăng/cập nhật, dẫn nguồn kiểm chứng được và tên miền uy tín",
+            "Không ghi tác giả, không có ngày đăng và chỉ dẫn lại lời đồn trên mạng",
+            "Có rất nhiều quảng cáo nhấp nháy che kín nội dung"
+          ],
+          correctIndex: 1,
+          explanation: "Nguồn minh bạch về tác giả, thời điểm xuất bản và dẫn chứng rõ ràng giúp dễ đối chiếu độ tin cậy."
+        },
+        {
+          topic: "Kiểm chứng nguồn",
+          question: "Khi thấy một bức ảnh lan truyền trên mạng xã hội kèm tin nóng gây sốc, bước kiểm chứng hiệu quả là gì?",
+          options: [
+            "Chia sẻ ngay lập tức để cảnh báo mọi người",
+            "Tin tưởng nếu ảnh có nhiều lượt thích",
+            "Tìm kiếm ngược hình ảnh (reverse image search) và đối chiếu với nhiều nguồn tin uy tín",
+            "Chỉ đọc bình luận của người đăng bài"
+          ],
+          correctIndex: 2,
+          explanation: "Ảnh cũ hoặc ảnh bị cắt ghép thường được dùng sai ngữ cảnh; tìm kiếm ngược giúp truy ra nguồn gốc ban đầu."
+        },
+        {
+          topic: "An toàn dữ liệu",
+          question: "Bạn nhận được email lạ báo tài khoản sẽ bị khóa trong 1 giờ và yêu cầu bấm liên kết để nhập lại mật khẩu. Bạn nên làm gì?",
+          options: [
+            "Bấm ngay vào liên kết trong email để kịp xử lý",
+            "Trả lời email bằng cách gửi mật khẩu hiện tại",
+            "Không bấm liên kết lạ; tự kiểm tra qua ứng dụng/trang chính thức bằng cách gõ địa chỉ trực tiếp",
+            "Chuyển tiếp email kèm mật khẩu cho đồng nghiệp"
+          ],
+          correctIndex: 2,
+          explanation: "Đây là dấu hiệu điển hình của tấn công giả mạo (phishing) nhằm đánh cắp thông tin đăng nhập."
+        },
+        {
+          topic: "CNTT cơ bản",
+          question: "Mục đích chính của việc sao lưu dữ liệu (backup) định kỳ theo quy tắc 3-2-1 là gì?",
+          options: [
+            "Giúp máy tính chạy nhanh hơn gấp 3 lần",
+            "Giảm rủi ro mất dữ liệu vĩnh viễn khi hỏng ổ cứng, xóa nhầm hoặc nhiễm mã độc",
+            "Tự động dọn sạch hộp thư đến mỗi tuần",
+            "Cho phép bỏ qua việc cập nhật phần mềm"
+          ],
+          correctIndex: 1,
+          explanation: "Sao lưu nhiều bản ở các phương tiện/vị trí khác nhau giúp khôi phục dữ liệu khi xảy ra sự cố."
+        },
+        {
+          topic: "CNTT cơ bản",
+          question: "Vì sao nên cập nhật hệ điều hành và trình duyệt web thường xuyên?",
+          options: [
+            "Chỉ để thay đổi hình nền cho đẹp hơn",
+            "Để vá các lỗ hổng bảo mật mới được phát hiện và cải thiện độ ổn định",
+            "Để làm máy tính hết dung lượng nhanh hơn",
+            "Để vô hiệu hóa toàn bộ tính năng bảo vệ mặc định"
+          ],
+          correctIndex: 1,
+          explanation: "Các bản cập nhật thường chứa bản vá bảo mật quan trọng giúp ngăn chặn mã độc khai thác lỗ hổng cũ."
+        },
+        {
+          topic: "AI có trách nhiệm",
+          question: "Khi sử dụng công cụ AI để hỗ trợ viết báo cáo hoặc bài tập, cách làm nào thể hiện tính trung thực và trách nhiệm?",
+          options: [
+            "Nhờ AI làm toàn bộ rồi nộp nguyên văn không đọc lại",
+            "Dùng AI để gợi ý hoặc hỗ trợ, tự kiểm chứng và chỉnh sửa lại, đồng thời minh bạch khi được yêu cầu",
+            "Cố tình xóa bỏ mọi trích dẫn để không ai biết nguồn gốc",
+            "Chỉ sử dụng AI khi không có ai theo dõi"
+          ],
+          correctIndex: 1,
+          explanation: "Người dùng vẫn chịu trách nhiệm cuối cùng về độ chính xác, bản quyền và tính trung thực của sản phẩm."
+        }
+      ];
+
+      var OPTION_KEYS = ["A", "B", "C", "D"];
+
+      var state = {
+        currentIndex: 0,
+        score: 0,
+        answered: false,
+        answers: []
+      };
+
+      var storageAvailable = false;
+      var bestScore = null;
+
+      var elStorageWarning = document.getElementById("storage-warning");
+      var elStorageStatus = document.getElementById("storage-status");
+      var elClearStorageBtn = document.getElementById("clear-storage-btn");
+
+      var elQuizCard = document.getElementById("quiz-card");
+      var elResultCard = document.getElementById("result-card");
+      var elProgressLabel = document.getElementById("progress-label");
+      var elScoreBadge = document.getElementById("score-badge");
+      var elProgressTrack = document.getElementById("progress-track");
+      var elProgressFill = document.getElementById("progress-fill");
+      var elTopicTag = document.getElementById("topic-tag");
+      var elQuestionText = document.getElementById("question-text");
+      var elOptionsList = document.getElementById("options-list");
+      var elFeedbackBox = document.getElementById("feedback-box");
+      var elFeedbackTitle = document.getElementById("feedback-title");
+      var elFeedbackText = document.getElementById("feedback-text");
+      var elNextBtn = document.getElementById("next-btn");
+      var elRestartInlineBtn = document.getElementById("restart-inline-btn");
+
+      var elResultScore = document.getElementById("result-score");
+      var elResultSummary = document.getElementById("result-summary");
+      var elRestartBtn = document.getElementById("restart-btn");
+      var elReviewList = document.getElementById("review-list");
+
+      function initStorage() {
+        try {
+          var testKey = "__quiz_storage_test__";
+          window.localStorage.setItem(testKey, "1");
+          window.localStorage.removeItem(testKey);
+          storageAvailable = true;
+
+          var saved = window.localStorage.getItem(STORAGE_KEY);
+          if (saved !== null) {
+            var parsed = parseInt(saved, 10);
+            if (!isNaN(parsed) && parsed >= 0 && parsed <= QUESTIONS.length) {
+              bestScore = parsed;
+            }
+          }
+          elStorageWarning.classList.add("hidden");
+        } catch (err) {
+          storageAvailable = false;
+          elStorageWarning.textContent = "Trình duyệt đang chặn localStorage. Ứng dụng vẫn hoạt động bình thường nhưng sẽ không lưu điểm cao nhất trên thiết bị này.";
+          elStorageWarning.classList.remove("hidden");
+        }
+        updateStorageStatus();
+      }
+
+      function updateStorageStatus() {
+        if (!storageAvailable) {
+          elStorageStatus.textContent = "Lưu trữ cục bộ đang bị chặn trên trình duyệt này. Điểm không được lưu.";
+          elClearStorageBtn.disabled = true;
+          return;
+        }
+        elClearStorageBtn.disabled = false;
+        if (bestScore !== null) {
+          elStorageStatus.textContent = "Điểm cao nhất đã lưu cục bộ trên trình duyệt này: " + bestScore + " / " + QUESTIONS.length + " (không đồng bộ giữa các máy).";
+        } else {
+          elStorageStatus.textContent = "Chưa có điểm lưu cục bộ trên trình duyệt này (không đồng bộ giữa các máy).";
+        }
+      }
+
+      function saveBestScore(score) {
+        if (!storageAvailable) {
+          return;
+        }
+        if (bestScore === null || score > bestScore) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, String(score));
+            bestScore = score;
+          } catch (err) {
+            storageAvailable = false;
+            elStorageWarning.textContent = "Không thể ghi vào localStorage do bị chặn hoặc đầy bộ nhớ.";
+            elStorageWarning.classList.remove("hidden");
+          }
+          updateStorageStatus();
+        }
+      }
+
+      function clearSavedData() {
+        if (!storageAvailable) {
+          return;
+        }
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+          bestScore = null;
+          updateStorageStatus();
+        } catch (err) {
+          storageAvailable = false;
+          elStorageWarning.textContent = "Không thể xóa dữ liệu trong localStorage do trình duyệt đang chặn quyền truy cập.";
+          elStorageWarning.classList.remove("hidden");
+          updateStorageStatus();
+        }
+      }
+
+      function updateProgressUI() {
+        var total = QUESTIONS.length;
+        var answeredCount = state.answers.length;
+        elProgressLabel.textContent = "Câu " + (state.currentIndex + 1) + " / " + total;
+        elScoreBadge.textContent = "Điểm: " + state.score + " / " + total;
+        elProgressTrack.setAttribute("aria-valuenow", String(answeredCount));
+        elProgressFill.style.width = ((answeredCount / total) * 100) + "%";
+      }
+
+      function renderQuestion() {
+        var q = QUESTIONS[state.currentIndex];
+        state.answered = false;
+
+        elQuizCard.classList.remove("hidden");
+        elResultCard.classList.add("hidden");
+
+        elTopicTag.textContent = q.topic;
+        elQuestionText.textContent = q.question;
+
+        elFeedbackBox.classList.add("hidden");
+        elFeedbackBox.classList.remove("ok", "err");
+        elFeedbackTitle.textContent = "";
+        elFeedbackText.textContent = "";
+
+        elNextBtn.disabled = true;
+        elNextBtn.textContent = (state.currentIndex === QUESTIONS.length - 1) ? "Xem kết quả" : "Câu tiếp theo";
+
+        while (elOptionsList.firstChild) {
+          elOptionsList.removeChild(elOptionsList.firstChild);
+        }
+
+        q.options.forEach(function (optText, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.setAttribute("data-index", String(idx));
+
+          var keySpan = document.createElement("span");
+          keySpan.className = "option-key";
+          keySpan.textContent = OPTION_KEYS[idx];
+
+          var textSpan = document.createElement("span");
+          textSpan.textContent = optText;
+
+          btn.appendChild(keySpan);
+          btn.appendChild(textSpan);
+
+          btn.addEventListener("click", function () {
+            selectAnswer(idx);
+          });
+
+          elOptionsList.appendChild(btn);
+        });
+
+        updateProgressUI();
+      }
+
+      function selectAnswer(selectedIdx) {
+        if (state.answered) {
+          return;
+        }
+        state.answered = true;
+
+        var q = QUESTIONS[state.currentIndex];
+        var isCorrect = (selectedIdx === q.correctIndex);
+
+        if (isCorrect) {
+          state.score += 1;
+        }
+
+        state.answers.push({
+          questionIndex: state.currentIndex,
+          selectedIndex: selectedIdx,
+          correctIndex: q.correctIndex,
+          isCorrect: isCorrect
+        });
+
+        var optionButtons = elOptionsList.querySelectorAll(".option-btn");
+        optionButtons.forEach(function (btn, idx) {
+          btn.disabled = true;
+          if (idx === q.correctIndex) {
+            btn.classList.add("is-correct");
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.classList.add("is-wrong");
+          }
+        });
+
+        elFeedbackBox.classList.remove("hidden", "ok", "err");
+        if (isCorrect) {
+          elFeedbackBox.classList.add("ok");
+          elFeedbackTitle.textContent = "Chính xác!";
+        } else {
+          elFeedbackBox.classList.add("err");
+          elFeedbackTitle.textContent = "Chưa đúng. Đáp án đúng là " + OPTION_KEYS[q.correctIndex] + ".";
+        }
+        elFeedbackText.textContent = q.explanation;
+
+        elNextBtn.disabled = false;
+        updateProgressUI();
+        elNextBtn.focus();
+      }
+
+      function goNext() {
+        if (!state.answered) {
+          return;
+        }
+        if (state.currentIndex < QUESTIONS.length - 1) {
+          state.currentIndex += 1;
+          renderQuestion();
+        } else {
+          renderResults();
+        }
+      }
+
+      function renderResults() {
+        elQuizCard.classList.add("hidden");
+        elResultCard.classList.remove("hidden");
+
+        var total = QUESTIONS.length;
+        elResultScore.textContent = state.score + " / " + total;
+
+        var msg = "";
+        if (state.score === total) {
+          msg = "Xuất sắc! Bạn đã nắm vững cả 10 câu hỏi kỹ năng số.";
+        } else if (state.score >= 8) {
+          msg = "Rất tốt! Bạn có nền tảng kỹ năng số vững vàng.";
+        } else if (state.score >= 5) {
+          msg = "Khá ổn! Hãy xem lại phần giải thích bên dưới để củng cố thêm.";
+        } else {
+          msg = "Hãy thử lại sau khi xem giải thích các câu chưa đúng để nâng cao kỹ năng số nhé.";
+        }
+        elResultSummary.textContent = msg;
+
+        saveBestScore(state.score);
+
+        while (elReviewList.firstChild) {
+          elReviewList.removeChild(elReviewList.firstChild);
+        }
+
+        state.answers.forEach(function (ans, idx) {
+          var q = QUESTIONS[ans.questionIndex];
+          var li = document.createElement("li");
+          li.className = "review-item " + (ans.isCorrect ? "correct" : "wrong");
+
+          var pQ = document.createElement("p");
+          pQ.className = "review-q";
+          pQ.textContent = "Câu " + (idx + 1) + ": " + q.question;
+
+          var pMeta = document.createElement("p");
+          pMeta.className = "review-meta";
+          var statusText = ans.isCorrect ? "Đúng" : "Sai";
+          pMeta.textContent = "Kết quả: " + statusText +
+            " | Bạn chọn: " + OPTION_KEYS[ans.selectedIndex] +
+            " | Đáp án đúng: " + OPTION_KEYS[ans.correctIndex];
+
+          li.appendChild(pQ);
+          li.appendChild(pMeta);
+          elReviewList.appendChild(li);
+        });
+
+        elRestartBtn.focus();
+      }
+
+      function restartQuiz() {
+        state.currentIndex = 0;
+        state.score = 0;
+        state.answered = false;
+        state.answers = [];
+        renderQuestion();
+      }
+
+      elNextBtn.addEventListener("click", goNext);
+      elRestartInlineBtn.addEventListener("click", restartQuiz);
+      elRestartBtn.addEventListener("click", restartQuiz);
+      elClearStorageBtn.addEventListener("click", clearSavedData);
+
+      document.addEventListener("keydown", function (event) {
+        if (elQuizCard.classList.contains("hidden")) {
+          return;
+        }
+        if (event.key >= "1" && event.key <= "4" && !state.answered) {
+          var idx = parseInt(event.key, 10) - 1;
+          selectAnswer(idx);
+        } else if (event.key === "Enter" && state.answered && !elNextBtn.disabled) {
+          event.preventDefault();
+          goNext();
+        }
+      });
+
+      initStorage();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
